@@ -378,6 +378,13 @@ def fmt_dt(d, now):
     return f"{day}{d:%H:%M} (in {rel})"
 
 
+def codex_week_reset(reset, now):
+    seconds = max(0, reset.timestamp() - now.timestamp())
+    days, hours = divmod(int(seconds // 3600), 24)
+    remaining = "<1h" if 0 < seconds < 3600 else f"{days}d {hours}h"
+    return f"{reset:%a %d %b %H:%M %Z} ({remaining} left)"
+
+
 def bar(pct, width=24):
     pct = max(0.0, min(100.0, pct))
     n = round(pct / 100 * width)
@@ -391,7 +398,8 @@ def report(plans, errors, now):
         lines.append(title)
         lines.append(f"  week    [{bar(p['week_used'])}] {p['week_used']:.0f}% used, "
                      f"{p['remaining']:.0f}% spendable (reserve {p['reserve']:.0f}%)")
-        lines.append(f"  reset   {fmt_dt(p['reset'], now)}  |  {p['work_hours_left']:.1f} work hours left")
+        reset = codex_week_reset(p["reset"], now) if p["provider"] == "codex" else fmt_dt(p["reset"], now)
+        lines.append(f"  reset   {reset}  |  {p['work_hours_left']:.1f} work hours left")
         sign = "ahead (banked)" if p["bank"] >= 0 else "BEHIND (overspent)"
         lines.append(f"  pace    should be at {p['expected_now']:.0f}%, you are {abs(p['bank']):.1f}% {sign}")
         if p["spent_today"] is not None:
@@ -458,6 +466,8 @@ def one_line(plans, errors, now, color=False):
             w = p["win_used"]
             wc = "31" if w >= 90 else "33" if w >= 70 else "32"
             seg += f" ⏳{c(wc, f'{w:.0f}%')}→{p['win_reset']:%H:%M}"
+        if p["provider"] == "codex":
+            seg += f" · week resets {codex_week_reset(p['reset'], now)}"
         parts.append(seg)
     parts += [f"{c('31', n + ' ⚠')}" for n in errors]
     return c("90", "  │  ").join(parts)

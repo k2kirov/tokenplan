@@ -51,6 +51,10 @@ lowers every later day equally.
 
 ## 5h window
 
+The Codex report and compact status line show the weekly reset in local time and the
+elapsed days and hours remaining, rounded down. The last partial hour reads `<1h`.
+
+
 For an active window the report suggests a weekly spend inside it of
 `min(left today, rate × W(now, window reset) + max(bank, 0))`.
 
