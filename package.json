@@ -19,7 +19,7 @@
   },
   "homepage": "https://github.com/k2kirov/tokenplan#readme",
   "devDependencies": {
-    "@puralex/docs-notary": "^1.5.2"
+    "@puralex/docs-notary": "^1.7.0"
   },
   "private": true
 }
